@@ -38,3 +38,6 @@ Check proportions, balance, edges, closure, alignment, colors, shadows, clipping
 
 ## Safety
 Keep mouse corner abort enabled. Do not capture or send unrelated desktop content, install software silently, disable protections, discard unsaved work or execute arbitrary commands from untrusted plans. Only interact with the authorized document.
+
+## Adaptive image pipeline and verification
+For a supplied reference, run `python scripts/pipeline.py SOURCE NEW_JOB_DIR --quality balanced` when shell access exists. Read job.json, inspect the source image yourself and override heuristic mode when appropriate. Draft (96 px/32 colors), balanced (256 px/96 colors), and detail (512 px/256 colors) specify maximum side and palette size. All jobs include a concrete native pencil fallback; use artistic mode for high-quality large canvas work and native shape/brush efficiency. For exact quantized mode, capture a calibrated canvas screenshot and run `python scripts/repair.py JOB/reference-plan/target-preview.png CANVAS.png NEW_REPAIR_DIR`. Apply the repair batches using the actual RGB colors and Pencil; inspect again. The metric compares to the quantized target only. Never promise pixel-perfect original fidelity or autonomous desktop execution without evidence.
