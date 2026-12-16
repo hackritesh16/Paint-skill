@@ -1,0 +1,21 @@
+# Reference image to native Paint drawing
+
+When a user supplies an image, default to recreating its visible composition, not inventing a different picture. Keep its aspect ratio and subject identity, placement, colors, important details and text. Inspect the reference before drawing. No copying, pasting, or importing reference pixels into the destination Paint canvas.
+
+## Choose a strategy
+1. Artistic recreation (default for large images): use the reference as a visual guide, map landmarks and silhouettes, extract a palette, plan contours and layers, fill broad areas, add shadows and highlights, then texture and detail. Choose native brushes/shapes according to the material. Compare reference and Paint screenshots after each pass.
+2. Faithful raster approximation: use the deterministic local stroke planner for photos, icons, logos, pixel art or complex images where placement matters more than artistic brush texture. It computes palette colors and horizontal pencil runs from the reference. It does not import an image into Paint. This method is limited by resolution, palette size, desktop latency and native Pencil behavior.
+
+## Run deterministic mode
+On Windows, install dependencies from requirements.txt. Run:
+```powershell
+python scripts/reference.py "C:\Pictures\reference.jpg" reference-plan --max-side 96 --colors 32
+```
+Read reference-plan/manifest.json. Open a new Paint canvas with exactly its width and height (pixels), white background, Pencil tool at 1 pixel, 100% zoom. Ensure the entire canvas is visible and exact pixel coordinates can be mapped; otherwise use artistic mode. Calibrate the centers of the first and last pixels using scripts/paint.py calibrate; do not include borders, handles or toolbar. Recalibrate if layout or zoom changes. Use the manifest in order: choose the batch's RGB color using Paint's Edit colors dialog; verify the swatch, and run:
+```powershell
+python scripts/paint.py validate reference-plan/batch-00001.json
+python scripts/paint.py draw reference-plan/batch-00001.json
+```
+Repeat for all batches, reusing the selected color when unchanged. The desktop-capable agent performs these steps, not the user, if it has the required controls. Compare a local canvas screenshot with target-preview.png, which is a comparison artifact only, never an input to Paint. Redraw incorrect areas with the correct color. Inspect the completed canvas and save only as requested.
+
+Use a small initial target (96 pixels, 32 colors) for proof of operation. Increase to 256 or 512 pixels and up to 256 colors only when practical; the number of strokes can be very large. The preview is quantized, not the original. Transparent references are composited onto white in this mode; use artistic mode for transparent outputs. Animated files are processed as a still first frame. Text fidelity and photorealism are not guaranteed. If the desktop is inaccessible, explain that the plan cannot be executed there. 
