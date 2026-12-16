@@ -9,20 +9,20 @@ except ImportError:
     from analyze import analyze_image, PRESETS
     from reference import build
 
-def prepare(image, output, mode="auto", quality="balanced", max_side=None, colors=None):
+def prepare(image, output, mode="auto", quality="balanced", max_side=None, colors=None, max_run=8):
     analysis=analyze_image(image)
     if mode not in ("auto","artistic","faithful"):
         raise ValueError("Unknown drawing mode")
     side, count=PRESETS[quality]
     side=side if max_side is None else max_side
     count=count if colors is None else colors
-    if not 8 <= side <= 512 or not 2 <= count <= 256:
+    if not 8 <= side <= 512 or not (count == 0 or 2 <= count <= 256):
         raise ValueError("Resolution or palette outside supported range")
     out=Path(output)
     out.mkdir(parents=True,exist_ok=False)
-    selected=analysis["recommended_mode"] if mode=="auto" else mode
+    selected="faithful" if mode=="auto" else mode
     # Always provide a concrete executable native-stroke fallback, even for artistic jobs.
-    manifest=build(image,out/"reference-plan",side,count)
+    manifest=build(image,out/"reference-plan",side,count,max_run)
     total=sum(b["actions"] for b in manifest["batches"])
     job={"source":str(Path(image).resolve()),"mode":selected,"quality":quality,
          "analysis":analysis,"manifest":"reference-plan/manifest.json",
@@ -46,8 +46,9 @@ def main():
     p.add_argument("--quality",choices=list(PRESETS),default="balanced")
     p.add_argument("--max-side",type=int)
     p.add_argument("--colors",type=int)
+    p.add_argument("--max-run",type=int,default=8)
     a=p.parse_args()
-    print(json.dumps(prepare(a.image,a.output,a.mode,a.quality,a.max_side,a.colors),indent=2))
+    print(json.dumps(prepare(a.image,a.output,a.mode,a.quality,a.max_side,a.colors,a.max_run),indent=2))
 
 if __name__=="__main__":
     main()
