@@ -24,3 +24,6 @@ The skill provides workflows for all visible brushes, palette/custom colors, wid
 
 ## Status
 Initial implementation. Live Windows Paint integration and artistic quality are not yet verified. Some features depend on Paint version, device, region, account and entitlement. No fixed toolbar coordinates; a screenshot-capable agent is required for autonomous tool selection.
+
+## Draw from any supported reference image
+Read [reference image workflow](references/reference-image.md). The optional `scripts/reference.py` extracts a custom palette and native stroke batches from a local Pillow-supported image (PNG, JPEG, WebP and more). The AI can reproduce the picture by selecting each color and executing strokes in Paint; no image import or paste is used. Artistic mode uses native brushes, shapes, shading and visual matching. Raster approximation has configurable resolution and palette limits. Live fidelity is not yet verified.
