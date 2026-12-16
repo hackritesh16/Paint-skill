@@ -14,6 +14,9 @@ Open Paint, maximize if useful, and inspect the screenshot. Preserve existing un
 ## 2. Think like an artist
 Interpret the requested subject, style, aspect ratio, detail level, lighting, palette and reference. Choose composition, horizon/perspective, silhouette, proportions, foreground/midground/background, light direction and focal point. Use an explicit pass plan: background, large shapes, construction, local colors, shadows, highlights, texture, fine details. Work at a useful canvas size; leave margins. Plan curves with Bezier control points or smooth sampled polylines. For reference art, estimate normalized landmarks and proportions; do not simply paste pixels. See [art techniques](references/art.md).
  
+## Reference image is the drawing target
+If an image is supplied, proactively follow [reference image workflow](references/reference-image.md). Preserve its aspect ratio, layout, recognizable subject and key details. Use artistic native-tool reconstruction for large or textured art, or scripts/reference.py to derive exact quantized color batches for native Pencil redraw. Select colors and tools yourself using desktop controls. Never import the preview as the result. Compare against the reference, correct discrepancies and disclose fidelity limits. Do not ask the user to manually choose colors when the agent can do it.
+
 ## 3. Choose the right native tool
 - Pencil for fine hard lines; standard brush for controlled outlines and solid areas; calligraphy for directional strokes; airbrush for soft shading; oil, watercolor, crayon, marker, natural pencil and other installed brushes for suitable textures.
 - Use custom RGB/hex colors via the Edit colors dialog when supported; maintain separate foreground/background colors and use eyedropper to sample existing colors. Choose brush width and opacity if available; otherwise use layered colors, hatching or stippling.
