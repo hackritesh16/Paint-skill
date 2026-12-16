@@ -26,7 +26,7 @@ The skill provides workflows for all visible brushes, palette/custom colors, wid
 Initial implementation. Live Windows Paint integration and artistic quality are not yet verified. Some features depend on Paint version, device, region, account and entitlement. No fixed toolbar coordinates; a screenshot-capable agent is required for autonomous tool selection.
 
 ## Draw from any supported reference image
-Read [reference image workflow](references/reference-image.md). The optional `scripts/reference.py` extracts a custom palette and native stroke batches from a local Pillow-supported image (PNG, JPEG, WebP and more). The AI can reproduce the picture by selecting each color and executing strokes in Paint; no image import or paste is used. Artistic mode uses native brushes, shapes, shading and visual matching. Raster approximation has configurable resolution and palette limits. Live fidelity is not yet verified.
+Read [reference image workflow](references/reference-image.md). The optional `scripts/reference.py` extracts a custom palette and native stroke batches from a local Pillow-supported image (PNG, JPEG, WebP and more). The AI can reproduce the picture by selecting each color and executing strokes in Paint; no image import or paste is used as final artwork; a temporary reference layer is allowed. Artistic mode uses native brushes, shapes, shading and visual matching. Raster approximation has configurable resolution and palette limits. Live fidelity is not yet verified.
 
 
 ## Adaptive image redraw and repair
@@ -38,3 +38,6 @@ python scripts/repair.py job/reference-plan/target-preview.png canvas.png repair
 python -m unittest discover -s tests -v
 ```
 The pipeline reports a heuristic difficulty score, dominant RGB palette, recommended mode, native action count, canvas dimensions and complete native stroke batches. Draft, balanced and detail presets limit maximum side to 96, 256 and 512 pixels respectively. For faithful redraw, choose exact canvas dimensions and 100% zoom, select each batch color in Paint, and execute with the calibrated helper or desktop agent. Repair generates only mismatched-pixel strokes from an exact-size screenshot; artistic mode instead uses visual critique. This is not a one-click autonomous Windows controller; tool selection needs a desktop agent, and the native UI must be tested.
+
+## Default: adaptive pixel raster
+Two layers only (reference + drawing), eye-toggle sampling, top-to-bottom row completion, 1 px Pencil and short same-color runs (default 8 pixels). Use `python scripts/pipeline.py input.png job --mode faithful --quality detail --colors 0 --max-run 8` for RGB of the resized target, or `--max-run 1` for individual clicks. Exact RGB may produce many batches and be slow. All reference jobs default to faithful mode; artistic is opt-in. Native UI selection and live testing are still required.
