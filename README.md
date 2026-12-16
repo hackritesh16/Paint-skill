@@ -27,3 +27,14 @@ Initial implementation. Live Windows Paint integration and artistic quality are 
 
 ## Draw from any supported reference image
 Read [reference image workflow](references/reference-image.md). The optional `scripts/reference.py` extracts a custom palette and native stroke batches from a local Pillow-supported image (PNG, JPEG, WebP and more). The AI can reproduce the picture by selecting each color and executing strokes in Paint; no image import or paste is used. Artistic mode uses native brushes, shapes, shading and visual matching. Raster approximation has configurable resolution and palette limits. Live fidelity is not yet verified.
+
+
+## Adaptive image redraw and repair
+```powershell
+python scripts/pipeline.py input.jpg job --quality balanced
+python scripts/pipeline.py input.jpg detail-job --mode faithful --quality detail
+python scripts/paint.py screenshot canvas.png
+python scripts/repair.py job/reference-plan/target-preview.png canvas.png repair-job
+python -m unittest discover -s tests -v
+```
+The pipeline reports a heuristic difficulty score, dominant RGB palette, recommended mode, native action count, canvas dimensions and complete native stroke batches. Draft, balanced and detail presets limit maximum side to 96, 256 and 512 pixels respectively. For faithful redraw, choose exact canvas dimensions and 100% zoom, select each batch color in Paint, and execute with the calibrated helper or desktop agent. Repair generates only mismatched-pixel strokes from an exact-size screenshot; artistic mode instead uses visual critique. This is not a one-click autonomous Windows controller; tool selection needs a desktop agent, and the native UI must be tested.
