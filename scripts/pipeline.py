@@ -9,7 +9,7 @@ except ImportError:
     from analyze import analyze_image, PRESETS
     from reference import build
 
-def prepare(image, output, mode="auto", quality="balanced", max_side=None, colors=None, max_run=8):
+def prepare(image, output, mode="auto", quality="balanced", max_side=None, colors=None, max_run=8, min_block=0):
     analysis=analyze_image(image)
     if mode not in ("auto","artistic","faithful"):
         raise ValueError("Unknown drawing mode")
@@ -22,7 +22,7 @@ def prepare(image, output, mode="auto", quality="balanced", max_side=None, color
     out.mkdir(parents=True,exist_ok=False)
     selected="faithful" if mode=="auto" else mode
     # Always provide a concrete executable native-stroke fallback, even for artistic jobs.
-    manifest=build(image,out/"reference-plan",side,count,max_run)
+    manifest=build(image,out/"reference-plan",side,count,max_run,min_block)
     total=sum(b["actions"] for b in manifest["batches"])
     job={"source":str(Path(image).resolve()),"mode":selected,"quality":quality,
          "analysis":analysis,"manifest":"reference-plan/manifest.json",
@@ -47,8 +47,9 @@ def main():
     p.add_argument("--max-side",type=int)
     p.add_argument("--colors",type=int)
     p.add_argument("--max-run",type=int,default=8)
+    p.add_argument("--min-block",type=int,default=0)
     a=p.parse_args()
-    print(json.dumps(prepare(a.image,a.output,a.mode,a.quality,a.max_side,a.colors,a.max_run),indent=2))
+    print(json.dumps(prepare(a.image,a.output,a.mode,a.quality,a.max_side,a.colors,a.max_run,a.min_block),indent=2))
 
 if __name__=="__main__":
     main()
