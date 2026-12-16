@@ -19,3 +19,7 @@ python scripts/paint.py draw reference-plan/batch-00001.json
 Repeat for all batches, reusing the selected color when unchanged. The desktop-capable agent performs these steps, not the user, if it has the required controls. Compare a local canvas screenshot with target-preview.png, which is a comparison artifact only, never an input to Paint. Redraw incorrect areas with the correct color. Inspect the completed canvas and save only as requested.
 
 Use a small initial target (96 pixels, 32 colors) for proof of operation. Increase to 256 or 512 pixels and up to 256 colors only when practical; the number of strokes can be very large. The preview is quantized, not the original. Transparent references are composited onto white in this mode; use artistic mode for transparent outputs. Animated files are processed as a still first frame. Text fidelity and photorealism are not guaranteed. If the desktop is inaccessible, explain that the plan cannot be executed there. 
+
+
+## Adaptive planning and correction
+Use scripts/pipeline.py to generate job.json and a reference-plan even when artistic mode is selected. Review its difficulty estimate and actual action count before choosing the quality preset. After faithful execution, capture only the canvas at 100% zoom and use scripts/repair.py with the target-preview and exact-size screenshot. Select each repair batch's RGB in Paint and execute with Pencil. Inspect after each pass and stop if quality does not improve. The match fraction is against the quantized preview, not the full-resolution source.
