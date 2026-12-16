@@ -2,6 +2,12 @@
 
 Teach a desktop-capable AI to draw natively in Windows Paint. The skill is model-agnostic: it needs an agent that can read instructions and inspect/control a Windows desktop. It does not supply an AI model, remote desktop connection, or autonomous vision API.
 
+## Which brush should I use?
+
+Open the [brush and color guide](references/brush-color.md) for Pencil and the nine brush styles, starting widths, opacity and overlap, Color Picker troubleshooting, and a mountain lake example with shadow, midtone and light colors. For a manual redraw, use the [two-layer workflow](references/reference-layer.md) directly in Paint. The scripts are optional.
+
+**Ek drawing layer par rang ke upar rang lagao.** Sample karte waqt sirf reference dikhao. Paint karte waqt sirf artwork dikhao aur usi ko select karo.
+
 ## Install
 Clone or download this repository and register the folder as a local skill using your agent's documented skill installation method, or tell the agent to read SKILL.md and the linked references.
 

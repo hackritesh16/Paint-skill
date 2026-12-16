@@ -2,6 +2,8 @@
 
 Start with a fresh Paint screenshot. Open the relevant menu, read actual labels/tooltips, and record the discovered options. Click only verified controls, dismiss menus safely, and verify the active tool. If a tool is missing, use the nearest supported alternative and tell the user if the result differs.
 
+For specific brush widths, how marks change over different base colors, and examples of shading, read [Brush and color guide](brush-color.md). Verify the active canvas tool after using Color Picker. The Brushes menu can remember a previous preset while the separate Pencil tool is active.
+
 | Tool family | Procedure and intent |
 |---|---|
 | Pencil / brush | Choose the required style, width and color; drag through planned points. Keep strokes continuous and use short paths for curves. |
@@ -15,7 +17,7 @@ Start with a fresh Paint screenshot. Open the relevant menu, read actual labels/
 | Any additional brush | Inspect preview/tooltip and test only on a disposable blank canvas if behavior is unclear. |
 | Size / thickness | Select actual width via menu or slider; verify value or preview. Opacity or pressure only if the app/input exposes it. |
 | Palette / Edit colors | Set foreground/primary and secondary colors as available. Open custom-color dialog, enter exact R/G/B (0–255) or hex if shown, accept, verify swatch. Convert hex to RGB if needed. |
-| Eyedropper | Sample a known canvas point, verify selected swatch, then switch back to drawing tool. |
+| Eyedropper | Isolate the intended source before picking. Verify the swatch, restore the visible drawing layer and check the active tool. See the [layer loop](reference-layer.md). |
 | Fill bucket | Close boundaries first. Click strictly inside the intended region and inspect for leaks; undo a bad fill immediately. |
 | Eraser | Choose size, inspect transparency/background behavior, erase short paths; avoid neighboring edges. |
 | Line / curve | Select native shape and outline settings. Drag endpoints; for curve, use actual displayed control behavior. |
