@@ -78,7 +78,7 @@ def bounds(pg, c):
     X,Y = c["b"]
     l,t,r,b = c["window"]["bounds"]
     sw,sh = pg.size()
-    if not (max(1,l) <= x < X < min(sw-1,r) and max(1,t) <= y < Y < min(sh-1,b) and min(X-x,Y-y) >= 30):
+    if not (max(1,l) <= x <= X < min(sw-1,r) and max(1,t) <= y <= Y < min(sh-1,b)):
         raise ValueError("Invalid canvas bounds")
     return x,y,X,Y
 
