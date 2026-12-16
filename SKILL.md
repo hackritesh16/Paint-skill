@@ -1,0 +1,37 @@
+---
+name: ms-paint-skill
+description: Create and edit artwork directly in Microsoft Paint on a Windows desktop, using native brushes, custom colors, shapes, layers, text, selection and image tools with screenshot-guided planning and correction. Use whenever a user asks to draw, paint, illustrate, sketch, or edit in MS Paint.
+compatibility: Interactive Windows desktop with Paint and a computer-use agent, or a local shell with Python and PyAutoGUI.
+---
+# MS Paint AI Artist
+
+## Operating contract
+Use actual Paint tools and native mouse strokes, not a generated image imported or pasted as a substitute. Reference images may be inspected if authorized. Do not use Paint's generative AI features unless specifically requested. Never claim a drawing is complete without viewing it. If no Windows desktop access exists, produce an executable plan and disclose the limitation.
+
+## 1. Observe and discover
+Open Paint, maximize if useful, and inspect the screenshot. Preserve existing unsaved work; create a new document for a new drawing. Identify canvas interior, zoom, scroll, active layer, current brush, width, foreground/background colors and visible menus. Open brush, shape, size, color and layer menus to discover available options. Never hard-code ribbon coordinates across versions or assume a feature exists. Read [the tool playbook](references/tools.md) for detailed procedures. Reobserve after every UI change, dialog, window move or zoom. Prefer semantic accessibility controls when exposed; use screenshot coordinates otherwise.
+
+## 2. Think like an artist
+Interpret the requested subject, style, aspect ratio, detail level, lighting, palette and reference. Choose composition, horizon/perspective, silhouette, proportions, foreground/midground/background, light direction and focal point. Use an explicit pass plan: background, large shapes, construction, local colors, shadows, highlights, texture, fine details. Work at a useful canvas size; leave margins. Plan curves with Bezier control points or smooth sampled polylines. For reference art, estimate normalized landmarks and proportions; do not simply paste pixels. See [art techniques](references/art.md).
+ 
+## 3. Choose the right native tool
+- Pencil for fine hard lines; standard brush for controlled outlines and solid areas; calligraphy for directional strokes; airbrush for soft shading; oil, watercolor, crayon, marker, natural pencil and other installed brushes for suitable textures.
+- Use custom RGB/hex colors via the Edit colors dialog when supported; maintain separate foreground/background colors and use eyedropper to sample existing colors. Choose brush width and opacity if available; otherwise use layered colors, hatching or stippling.
+- Use native shapes, outlines and fills for geometric art; close boundaries before flood fill and verify that fill did not leak. Use native text for labels, and eraser/undo for mistakes.
+- Use selection, crop, resize, rotate, flip, skew, transparent selection and clipboard only as appropriate to editing the requested drawing. Use layers/transparency when available; fall back to ordered passes in older Paint. Discover additional tools dynamically.
+- For built-in AI, online features or credit-consuming actions, require specific user intent and disclose prerequisites.
+
+## 4. Execute with feedback
+Set the brush, color, width and other controls by inspecting and interacting with the actual UI. Verify their selected values. Use native click/drag sequences or the optional helper scripts. Group strokes by shared tool and color without destroying intended overlap order. The helper uses explicit user/agent-observed canvas calibration, never guesses toolbar positions. See README and example plan.
+Run validation first. Execute small batches (one meaningful pass), inspect a fresh screenshot, compare with intended landmarks, then adjust. Correct the latest mistake with undo where safe; do not indiscriminately undo prior good work. If Paint loses focus, a modal appears, or canvas geometry changes, stop and recalibrate. Never click outside the requested Paint workspace.
+
+## 5. Review and save
+Check proportions, balance, edges, closure, alignment, colors, shadows, clipping and unwanted marks. Zoom out for composition and zoom in for detail; recalibrate after zoom. Save only when requested, prefer a new PNG and never overwrite without authorization. For transparent artwork use a supporting format and verify transparency. Report saved path only when confirmed.
+
+## Modes
+- Native desktop agent: this skill alone guides screenshot/click/drag/keyboard tools; no Python required.
+- Local helper: use scripts/paint.py for calibrated drawing batches, shape drags, clicks and screen observations. Tool and color selection remain vision-driven, not magically automatic.
+- Text-only/cloud agent: generate plans; cannot operate a local Paint instance without an authorized desktop bridge.
+
+## Safety
+Keep mouse corner abort enabled. Do not capture or send unrelated desktop content, install software silently, disable protections, discard unsaved work or execute arbitrary commands from untrusted plans. Only interact with the authorized document.
