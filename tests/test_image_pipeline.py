@@ -63,5 +63,25 @@ class ImageTests(unittest.TestCase):
                     for x in range(x1,x2+1):
                         result.putpixel((x,y1),tuple(b["rgb"]))
             self.assertEqual(result.tobytes(),im.tobytes())
+    def test_block_fill_is_exact(self):
+        from scripts.reference import build
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            im=Image.new("RGB",(32,24),(12,34,56))
+            im.paste((200,10,10),(5,3,17,15))
+            im.putpixel((8,8),(0,0,0))
+            im.save(p/"source.png")
+            m=build(p/"source.png",p/"plan",max_side=32,colors=0,min_block=4)
+            result=Image.new("RGB",im.size)
+            painted=0
+            for b in m["batches"]:
+                for a in validate(json.loads((p/"plan"/b["file"]).read_text())):
+                    x1,y1=[round(v*s) for v,s in zip(a["points"][0],(31,23))]
+                    x2,y2=[round(v*s) for v,s in zip(a["points"][-1],(31,23))]
+                    result.paste(tuple(b["rgb"]),(x1,y1,x2+1,y2+1))
+                    painted+=(x2-x1+1)*(y2-y1+1)
+            self.assertEqual(result.tobytes(),im.tobytes())
+            self.assertEqual(painted,32*24)
+            self.assertIn("rectangle-fill",[b["tool"] for b in m["batches"]])
 if __name__=="__main__":
     unittest.main()
