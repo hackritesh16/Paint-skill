@@ -40,5 +40,28 @@ class ImageTests(unittest.TestCase):
             m=repair(p/"same.png",p/"same.png",p/"fix")
             self.assertEqual(m["batches"],[])
             self.assertEqual(m["match_fraction"],1)
+    def test_raster_order_and_exact_rgb(self):
+        from scripts.reference import build
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            im=Image.new("RGB",(20,3),(12,34,56))
+            im.putpixel((3,0),(19,28,37))
+            im.putpixel((7,1),(90,80,70))
+            im.save(p/"source.png")
+            m=build(p/"source.png",p/"plan",max_side=20,colors=0,max_run=4)
+            rows=[b["row"] for b in m["batches"]]
+            self.assertEqual(rows,sorted(rows))
+            result=Image.new("RGB",im.size)
+            for b in m["batches"]:
+                actions=validate(json.loads((p/"plan"/b["file"]).read_text()))
+                for a in actions:
+                    x1,y1=[round(v*s) for v,s in zip(a["points"][0],(19,2))]
+                    x2,y2=[round(v*s) for v,s in zip(a["points"][-1],(19,2))]
+                    self.assertEqual(y1,y2)
+                    self.assertEqual(y1,b["row"])
+                    self.assertLessEqual(x2-x1+1,4)
+                    for x in range(x1,x2+1):
+                        result.putpixel((x,y1),tuple(b["rgb"]))
+            self.assertEqual(result.tobytes(),im.tobytes())
 if __name__=="__main__":
     unittest.main()
