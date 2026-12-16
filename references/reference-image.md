@@ -1,6 +1,6 @@
 # Reference image to native Paint drawing
 
-When a user supplies an image, default to recreating its visible composition, not inventing a different picture. Keep its aspect ratio and subject identity, placement, colors, important details and text. Inspect the reference before drawing. No copying, pasting, or importing reference pixels into the destination Paint canvas.
+When a user supplies an image, default to recreating its visible composition, not inventing a different picture. Keep its aspect ratio and subject identity, placement, colors, important details and text. Inspect the reference before drawing. Do not copy, paste, or import reference pixels as final artwork. On supported Windows 11 Paint versions, an isolated temporary reference layer is allowed; follow [the reference layer workflow](reference-layer.md) and hide or remove it before final review.
 
 ## Choose a strategy
 1. Artistic recreation (default for large images): use the reference as a visual guide, map landmarks and silhouettes, extract a palette, plan contours and layers, fill broad areas, add shadows and highlights, then texture and detail. Choose native brushes/shapes according to the material. Compare reference and Paint screenshots after each pass.
