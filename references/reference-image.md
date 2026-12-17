@@ -6,6 +6,8 @@ When a user supplies an image, default to recreating its visible composition, no
 
 If the user requests native controls only, skip all scripts below. Follow the [layer loop](reference-layer.md) manually. For individual pixels use a full-opacity 1 px Pencil at a zoom that separates adjacent cells. For textured brushwork use the [brush and color guide](brush-color.md) and sample each patch locally.
 
+For a request combining **wide brushes on flat areas and individual pixels in detailed areas**, follow [faster native brushwork](fast-painting.md). Treat it as artistic recreation with precise local corrections. Keep the original canvas size. If every output pixel must match, use faithful raster at the agreed dimensions. The optional planner resizes large images, so check the target size before using it.
+
 1. Artistic recreation (optional): use the reference as a visual guide, map landmarks and silhouettes, extract a palette, plan contours and layers, fill broad areas, add shadows and highlights, then texture and detail. Choose native brushes/shapes according to the material. Compare reference and Paint screenshots after each pass.
 2. Faithful adaptive raster (default): use the deterministic local stroke planner for photos, icons, logos, pixel art or complex images where placement matters more than artistic brush texture. It computes palette colors and horizontal pencil runs from the reference. It does not import an image into Paint. This method is limited by resolution, palette size, desktop latency and native Pencil behavior.
 
@@ -14,7 +16,7 @@ On Windows, install dependencies from requirements.txt. Run:
 ```powershell
 python scripts/reference.py "C:\Pictures\reference.jpg" reference-plan --max-side 96 --colors 32
 ```
-Read reference-plan/manifest.json. Open a new Paint canvas with exactly its width and height (pixels), white background, Pencil tool at 1 pixel, 100% zoom. Ensure the entire canvas is visible and exact pixel coordinates can be mapped; otherwise use artistic mode. Calibrate the centers of the first and last pixels using scripts/paint.py calibrate; do not include borders, handles or toolbar. Recalibrate if layout or zoom changes. Use the manifest in order: choose the batch's RGB color using Paint's Edit colors dialog; verify the swatch, and run:
+Read reference-plan/manifest.json. Open a new Paint canvas with exactly its width and height (pixels), white background, Pencil tool at 1 pixel, 100% zoom. Ensure the entire canvas is visible and exact pixel coordinates can be mapped. If this fails, use zoomed manual sections or report the limitation before relaxing a fidelity requirement. Calibrate the centers of the first and last pixels using scripts/paint.py calibrate; do not include borders, handles or toolbar. Recalibrate if layout or zoom changes. Use the manifest in order: choose the batch's RGB color using Paint's Edit colors dialog; verify the swatch, and run:
 ```powershell
 python scripts/paint.py validate reference-plan/batch-000001.json
 python scripts/paint.py draw reference-plan/batch-000001.json

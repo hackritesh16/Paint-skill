@@ -8,7 +8,7 @@ A selected RGB value describes the paint you picked. The mark you see also depen
 
 - **Match individual pixels.** Use [the reference layer loop](reference-layer.md) with a 1 px Pencil at full opacity. Work top to bottom, left to right. Click a single pixel or join up to 8 identical adjacent pixels in one row by default. End the stroke before any color change. Keep the target's original colors for this task unless a reduced palette was chosen.
 - **Paint by hand with visible texture.** Map the big shapes against the reference. Work in small sections from top to bottom. Within a section, lay in the local color, add the shadow shapes, then the lit planes and a few bright accents. Recheck the silhouette before starting the next section. Use the table below.
-- **Both brushwork and close matching requested.** Follow the reference boundaries and sample locally for each small patch. Keep fine edges precise with Pencil. Textured interiors can change RGB. If exact pixels are required throughout, use the first method throughout. Describe any approximations honestly.
+- **Both brushwork and close matching requested.** Use [faster native brushwork](fast-painting.md) for brush sizing, color reuse, tested opacity examples and local repairs. Follow the reference boundaries and sample locally for each small patch. Keep fine edges precise with Pencil. Textured interiors can change RGB. If exact pixels are required throughout, use the first method throughout. Describe any approximations honestly.
 - **Manual Paint only.** Use Paint's own controls for picking and drawing. Skip helper scripts, generated substitutes and pasted previews.
 
 ## What each mark does to color
