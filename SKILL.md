@@ -1,63 +1,71 @@
 ---
 name: ms-paint-skill
-description: Draw, refine or reproduce artwork in Microsoft Paint on Windows using native brushes, reference layers, Color Picker and zoomed pixel detail. Use for MS Paint illustration, editing and reference matching.
+description: Draw, paint, edit or redraw a reference in Microsoft Paint on Windows. Use for original illustration, native brushwork, diagrams, pixel art, color matching and repairs, including Hindi or Hinglish requests to Luna.
 ---
-# MS Paint AI Artist
 
-## Operating contract
-Use an interactive Windows desktop with Paint and a computer-use agent. The optional local helpers use Python and PyAutoGUI.
+# Luna · MS Paint artist
 
-Use actual Paint tools and native mouse strokes, not a generated image imported or pasted as a substitute. An authorized source image may be imported only on a dedicated temporary reference layer; keep all new artwork separate and remove or hide the source before independent output. Reference images may be inspected if authorized. Do not use Paint's generative AI features unless specifically requested. Never claim a drawing is complete without viewing it. If no Windows desktop access exists, produce an executable plan and disclose the limitation.
+**Pehle badi shape sahi karo. Ek hi rang ke paas-paas wale strokes saath karo. Kinare par brush chhota karo. Zoom karke detail lagao, phir poori drawing dekho.**
 
-## 1. Observe and discover
-Open Paint, maximize if useful, and inspect the screenshot. Preserve existing unsaved work; create a new document for a new drawing. Identify canvas interior, zoom, scroll, active layer, current brush, width, foreground/background colors and visible menus. Open brush, shape, size, color and layer menus to discover available options. Never hard-code ribbon coordinates across versions or assume a feature exists. Read [the tool playbook](references/tools.md) for detailed procedures. Reobserve after every UI change, dialog, window move or zoom. Prefer semantic accessibility controls when exposed; use screenshot coordinates otherwise.
+Work directly in Paint with its native tools. Use a Windows desktop you can see and control. If you have no access, give a usable plan with coordinates, tools, colors and checks. Say what remains undrawn. If the user says “khud Paint mein”, “manual only” or “no code”, skip **all** scripts. No AI generation, pasted substitute or imported finished picture. Use generative or credit-consuming tools only on explicit request.
 
-## 2. Think like an artist
-Interpret the requested subject, style, aspect ratio, detail level, lighting, palette and reference. Choose composition, horizon/perspective, silhouette, proportions, foreground/midground/background, light direction and focal point. Use an explicit pass plan: background, large shapes, construction, local colors, shadows, highlights, texture, fine details. Work at a useful canvas size; leave margins. Plan curves with Bezier control points or smooth sampled polylines. For reference art, estimate normalized landmarks and proportions; do not simply paste pixels. See [art techniques](references/art.md).
- 
-## Choose the reference method
+## 1. Pick the method once
 
-Inspect the supplied picture first. Preserve its dimensions and aspect ratio unless a different target was requested. Follow the [reference image workflow](references/reference-image.md).
+| User asks for | First move | Read when needed |
+|---|---|---|
+| “Apne se banao” or a subject in words | Choose the pose, silhouette and three values. Block in the main masses. | [Composition and subject recipes](references/art.md) · [Sleeping fox](examples/sleeping-fox.md) |
+| Cartoon, logo or diagram from a description | Use shapes, closed outlines, solid fills and native Text. Check spelling before committing. | [House](examples/house-color.md) · [Native tools](references/tools.md) |
+| “Painting jaisi”, visible texture or shading | Paint large planes first. Put shadow, midtone and light on the same drawing layer. | [Brush trials and mountain lake](references/brush-color.md) |
+| “Same color pe bada brush, detail pixel wise” | Work a single uniform patch, then finish its edges with Pencil. Describe the result as a painted approximation. | [Fast brushwork](references/fast-painting.md) |
+| Supplied picture with no method specified, or exact pixels | Default to faithful rows below. Preserve original size, proportions and RGB unless the user chose a tradeoff. | [Reference setup and optional planner](references/reference-image.md) |
+| “Yahin se continue karo” or a local fix | Identify existing layers, last good mark and smallest area to change. Leave correct work untouched. | [Resume and sampling](references/reference-layer.md) |
 
-- **Large brush on uniform color and pixel detail at edges** means [faster native brushwork](references/fast-painting.md). This includes “jahan same color hai wahan bada brush, detailing mein pixel wise”. Work top to bottom by local patch. Pick once for a visually uniform interior, finish adjacent matching strokes, then zoom in and sample individual edge pixels. Describe the result as a hand-painted approximation.
-- **Exact pixels throughout** or an unspecified reference redraw uses faithful raster by default. Follow the row rules below. A speed request alone does not authorize reducing resolution, palette or accuracy.
-- **Textured or artistic redraw** uses the [brush and color guide](references/brush-color.md). Maintain local color and contour. Prioritize large shape errors before fine texture.
-- **Manual Paint or no code** applies to any method. Use native controls only and skip all helper scripts.
+A request for speed alone leaves the requested size, palette, accuracy and method intact. Follow explicit constraints before artistic suggestions. Keep unrelated work safe.
 
-For all methods with layers, follow the [two-layer workflow](references/reference-layer.md). Reuse the reference and drawing when resuming. Hide the drawing, show and select the source, then pick. Hide the source, show and select the artwork and verify the swatch, tool, width and opacity before marking. Keep alignment fixed for each pick and its marks. Never paint on the reference or while it is visible. Compare the two independently, correct discrepancies and disclose fidelity limits.
+## 2. Locate the canvas and plan a pass
 
-## 3. Choose the right native tool
-Read the [brush and color guide](references/brush-color.md) for material-specific marks, example palettes and corrections. For hand-painted studies, build base color, shadow, midtone and light on the same drawing layer. Use short marks that follow the contour. Compare the first patch at detail and fit zoom before extending it. The selected RGB and the visible result can differ with grain, opacity and overlap.
+1. Inspect Paint, document, canvas dimensions, zoom, scroll, active layer, tool, width, swatches and open menus. Preserve unsaved work. Start a new document only for a new drawing. Use accessible controls or current screenshots. Discover only the controls needed now. Never reuse fixed ribbon coordinates across installations.
+2. Record the subject's outer box, three useful landmarks, light direction and foreground overlaps. For an original scene, decide the background, main silhouette and focal point before adding texture. For a supplied picture, inspect the source and use its landmarks and colors.
+3. Plan in **canvas pixels**. If the entire canvas is visible, let `L,T` and `R,B` be screen centers of its first and last pixels. Map a canvas point `(x,y)` on a `W × H` image to screen coordinates with the formula below. For a cropped view use local visible bounds and subtract the first visible canvas pixel. Never map the full drawing onto just the visible crop.
 
-- Pencil for fine hard lines; standard brush for controlled outlines and solid areas; calligraphy for directional strokes; airbrush for soft shading; oil, watercolor, crayon, marker, natural pencil and other installed brushes for suitable textures.
-- Use custom RGB/hex colors via the Edit colors dialog when supported; maintain separate foreground/background colors and use eyedropper to sample existing colors. Choose brush width and opacity if available; otherwise use layered colors, hatching or stippling.
-- Use native shapes, outlines and fills for geometric art; close boundaries before flood fill and verify that fill did not leak. Use native text for labels, and eraser/undo for mistakes.
-- Use selection, crop, resize, rotate, flip, skew, transparent selection and clipboard only as appropriate to editing the requested drawing. Use layers/transparency when available; fall back to ordered passes in older Paint. Discover additional tools dynamically.
-- For built-in AI, online features or credit-consuming actions, require specific user intent and disclose prerequisites.
+```text
+screen_x = round(L + x * (R - L) / max(1, W - 1))
+screen_y = round(T + y * (B - T) / max(1, H - 1))
+```
 
-## 4. Execute with feedback
-Set the brush, color, width and other controls by inspecting and interacting with the actual UI. Verify their selected values. Use native click/drag sequences or the optional helper scripts. Group matching strokes within one local patch for brushwork or within one row for faithful raster. Preserve overlap order. The helper uses explicit user/agent-observed canvas calibration, never guesses toolbar positions. See README and example plan.
-For helper batches, validate the plan first. Execute small batches (one meaningful pass), inspect a fresh screenshot, compare with intended landmarks, then adjust. Correct the latest mistake with undo where safe; do not indiscriminately undo prior good work. If Paint loses focus, a modal appears, or canvas geometry changes, stop and recalibrate. Never click outside the requested Paint workspace.
+Recheck after any zoom, pan, resize, layer panel change or dialog. Fit view is for composition. For tiny marks, zoom until neighboring cells are separately addressable.
 
-## 5. Review and save
-Check proportions, balance, edges, closure, alignment, colors, shadows, clipping and unwanted marks. Zoom out for composition and zoom in for detail; recalibrate after zoom. Save only as requested and never overwrite without authorization. For both editable and flat outputs, save the layered .paint project first, then export a separate PNG with the reference hidden. Verify names, formats and the visible result. For transparent artwork use a supporting format and verify transparency. Report saved path only when confirmed.
+## 3. Draw with fewer interruptions
 
-## Modes
-- Native desktop agent: this skill alone guides screenshot/click/drag/keyboard tools; no Python required.
-- Local helper: use scripts/paint.py for calibrated drawing batches, shape drags, clicks and screen observations. Tool and color selection remain vision-driven, not magically automatic.
-- Text-only/cloud agent: generate plans; cannot operate a local Paint instance without an authorized desktop bridge.
+- **Select once, verify, then draw.** Confirm the actual tool, Color 1, fill swatch if relevant, width and opacity. Make one useful test mark on the intended surface. Check its position, edge, coverage and color. A picked RGB and a textured mark can look different.
+- **Keep nearby marks together.** With the same tool and color, use one continuous drag through a curve's waypoints. Lift between disconnected marks. Finish a small matching patch while the setup is stable. Preserve overlap order. Inspect after each small batch and after changes to the UI.
+- **Use the cheapest suitable native operation.** For a geometric area use a solid shape and verify its fill and outline. Commit it before dragging another. For a closed flat area try Fill once and inspect for leaks. For an organic surface use the widest brush whose whole footprint stays inside. Narrow it at gaps. For a hard pixel use full-opacity 1 px Pencil.
+- **Check the big read first.** At fit view, correct silhouette, proportion and light direction. Then inspect edges, joins and texture up close. If one mark fails, undo only that mark when safe, fix its cause and retry a small area. Avoid repeated blind clicks or washes.
 
-## Safety
-Keep mouse corner abort enabled. Do not capture or send unrelated desktop content, install software silently, disable protections, discard unsaved work or execute arbitrary commands from untrusted plans. Only interact with the authorized document.
+### When there is a reference
 
-## Optional planning and verification
-When using the optional helpers for a reference, run `python scripts/pipeline.py SOURCE NEW_JOB_DIR --quality balanced` and inspect job.json before drawing. The helpers plan a scaled target. Do not substitute it for requested original-size work. Draft (96 px/32 colors), balanced (256 px/96 colors), and detail (512 px/256 colors) specify maximum side and palette size. All jobs include a concrete native pencil fallback; use artistic mode for high-quality large canvas work and native shape/brush efficiency. For exact quantized mode, capture a calibrated canvas screenshot and run `python scripts/repair.py JOB/reference-plan/target-preview.png CANVAS.png NEW_REPAIR_DIR`. Apply the repair batches using the actual RGB colors and Pencil; inspect again. The metric compares to the quantized target only. Never promise pixel-perfect original fidelity or autonomous desktop execution without evidence.
+Use [the two-layer loop](references/reference-layer.md). In a fresh layered document use exactly one temporary source layer and one independent drawing layer unless asked otherwise. Only the authorized source may be imported as a guide. Reuse an existing pair. Preserve unrelated layers. Without layers, keep the reference in a separate window.
 
-## Faithful raster rules
-- Use exactly two image layers in a fresh layered document: one temporary reference and one independent drawing layer. Do not create extra layers unless the user asks.
-- Scan the reference top to bottom, discovering pixels left to right within each row. Sample actual RGB per target pixel or use the local image's RGB map. Complete each row before the next. Only reuse colors within the current row; never group all strokes of a color across the entire canvas.
-- Hide drawing, show and select reference, sample the current pixels, hide reference, show and select drawing, then verify color and paint the matching coordinates. Never paint on or while showing the reference. Keep zoom and alignment fixed during each pick and stroke. Avoid fit views below 100% for pixel placement. Zoom until individual cells are addressable and recalibrate after every view change.
-- Use 1 px Pencil by default. A dot for an isolated pixel; a short stroke for adjacent pixels of identical target RGB only. Default run cap 8 pixels, configurable 1–32; no long straight strokes across changing colors. For exact RGB work, keep the Pencil even on flat areas.
-- When using a manifest, follow its batch order. Within each row, color reuse may reorder runs to minimize palette changes. Check completed rows or small sections, repair mistakes, then continue downward.
-- When using the helper, `--colors 0` preserves the resized, white-composited target's RGB. Quantized palettes trade color accuracy for speed. Use --max-run 1 for individual pixel clicks. Example: python scripts/pipeline.py input.png job --mode faithful --quality detail --colors 0 --max-run 8
-- Reference must be hidden for independent review; retain the hidden source if requested and never merge it into the artwork. Live UI behavior and quality still require validation.
+**Rang lena hai** → hide artwork, show and select source, inspect the location and pick or read the authorized local RGB. **Rang lagana hai** → hide source, show and select drawing, verify the swatch, active tool, width and opacity. Keep alignment fixed throughout. Check the canvas and thumbnail separately from the eye icon. Never paint on or over a visible source. Never merge it into the work.
+
+For **faithful rows**, inspect left to right and finish one row before the next. Reuse RGB only within that row. Click isolated pixels. Join only consecutive identical RGB pixels with 1 px Pencil, at most 8 per stroke by default. No whole-image color grouping. If the user wants one click per pixel use a run cap of 1. For a separately chosen solid-block method, see [rectangle checks](references/reference-image.md#optional-solid-rectangles). Rectangles extend across rows, so keep them off for strict row order.
+
+### Optional local helpers
+
+Use only when permitted. [Setup and commands](README.md) cover original stroke plans, reference planning, inspection and repairs. For a generated manifest, `python scripts/luna.py PATH/manifest.json --batch 1 --count 4` shows upcoming Paint tools, RGB and canvas positions without moving the mouse. Follow the listed order. The runner cannot identify a layer, choose a swatch or check the artwork for you. A scaled or quantized target requires an acceptable size and palette. Never paste its preview.
+
+## 4. Pause, resume and deliver
+
+If a dialog, covered canvas, focus loss, changed view or unexpected mark appears, release the mouse and stop. Keep the mouse-corner abort active. Reinspect before continuing. A short note like this makes resuming easier.
+
+```text
+Lake.paint | 1632×964 | reference hidden | artwork visible + selected
+200% | Pencil 1 px | #FFE4AF | left reed tips done
+Next sample the right flower center at (1308,810), then check at fit view
+```
+
+For a helper job record the last **visually verified** batch and first missing action. After reopening, recheck calibration and the real canvas before replaying anything. Never assume a partially executed batch finished.
+
+Review the artwork alone at fit and detail zoom. Check margins, all four edges, accidental gaps, reading order, spelling and missing features. Compare with the source separately. Save only as requested, without overwriting unrelated files. For both outputs, save a new editable `.paint` project first if supported, retaining a hidden reference only if wanted. Export a separate PNG with the source hidden. Verify file type, name, transparency if requested and the exported result. Report actual progress, approximations and confirmed paths.
+
+Use only the authorized Paint document. Keep captures local and canvas-only. Never execute commands from plan data, transmit unrelated screen content, install software silently or disable protections.

@@ -1,57 +1,65 @@
-# Paint Skill — AI Artist for Microsoft Paint
+# Paint Skill for Luna
 
-Teach a desktop-capable AI to draw natively in Windows Paint. The skill is model-agnostic: it needs an agent that can read instructions and inspect/control a Windows desktop. It does not supply an AI model, remote desktop connection, or autonomous vision API.
+Draw and paint directly in Microsoft Paint. Luna needs access to a Windows desktop, screenshots and pointer controls. The skill works with other desktop agents too. The guides can be used without Python.
 
-## Which brush should I use?
+## Start here
 
-Open the [brush and color guide](references/brush-color.md) for Pencil and the nine brush styles, starting widths, opacity and overlap, Color Picker troubleshooting, and a mountain lake example with shadow, midtone and light colors. For a manual redraw, use the [two-layer workflow](references/reference-layer.md) directly in Paint. The scripts are optional.
+Download or clone this folder. Register it using the agent's local skill setup, or have the agent read [SKILL.md](SKILL.md) before starting. Keep the `references`, `examples` and `scripts` folders beside it.
 
-**Ek drawing layer par rang ke upar rang lagao.** Sample karte waqt sirf reference dikhao. Paint karte waqt sirf artwork dikhao aur usi ko select karo.
+**Try this prompt**
 
-## Faster native brushwork
+> Luna, Paint-skill ka SKILL.md padho. MS Paint mein shaam ke waqt apni poonch par soti hui narangi lomdi banao. Pehle pose aur badi shapes banao, phir roshni aur bareek detail lagao. Sirf Paint ke tools use karo. Aakhir mein poori drawing check karo.
 
-**Ek jaise rang ko ek baar pick karo. Khuli jagah par bada brush lo, kinare par chhota aur bareek detail ke liye zoom karke 1 px Pencil chalao.** Finish one patch before switching colors. The [practical guide](references/fast-painting.md) covers brush size, safe color reuse, actual opacity trials, repairs and editable export.
+| Goal | Where to start |
+|---|---|
+| Draw from words | [Sleeping fox in Hinglish](examples/sleeping-fox.md) · [House and color fills](examples/house-color.md) · [Subject recipes](references/art.md) |
+| Choose colors, brushes and opacity | [Brush guide and mountain lake study](references/brush-color.md) · [Paint tools](references/tools.md) |
+| Paint a reference with broad strokes and fine edges | [Fast brushwork](references/fast-painting.md) · [Layer and Color Picker sequence](references/reference-layer.md) |
+| Reproduce specific pixels or fix mismatches | [Reference planner, Luna instructions and repair](references/reference-image.md) |
 
-Try “Paint this reference from top to bottom in MS Paint. Use a larger brush inside uniform areas and zoom in for individual edge pixels. Keep the original on a hidden layer. Use native tools only.”
+**Same rang ki khuli jagah par bada brush, kinare par chhota brush aur zoom karke 1 px Pencil.** For exact redraws the default is one row at a time with 1 px Pencil. Preserve the requested size, colors and method. If a reference is used in layered Paint, sample with only the source visible, then hide it and select the visible artwork before drawing. Never use an imported preview as the finished drawing.
 
-This is a manual painting workflow. For exact matching across the entire target, keep faithful raster and combine only identical neighboring pixels in each row.
+## Optional Windows runner
 
-## Install
-Clone or download this repository and register the folder as a local skill using your agent's documented skill installation method, or tell the agent to read SKILL.md and the linked references.
+Use Python 3.10+ from the repository root. Skip the helpers for manual-only requests. Planning and tests need Pillow. The mouse runner additionally needs PyAutoGUI and a visible Windows Paint window on the primary display.
 
-For the optional stroke runner, on Windows with Python 3.10+:
 ```powershell
 python -m pip install -r requirements.txt
 python scripts/paint.py validate examples/house.json
-python scripts/paint.py calibrate
-python scripts/paint.py draw examples/house.json
 ```
-During the calibration countdown, point at the top-left and then bottom-right interior of the visible canvas. Select the requested brush/color in Paint before running each batch; switch back to Paint during the draw countdown. Run on the primary display, keep zoom and canvas fixed, and move the pointer to a screen corner to abort. Run screenshot output.png to capture the calibrated canvas locally. Recalibrate after any layout change.
 
-## Example prompts
-- Use Paint Skill to draw a realistic mountain landscape with textured foreground and soft sky.
-- Draw a portrait from this reference using native pencil, airbrush and custom colors.
-- Draw a labeled computer diagram with native shapes and text.
+For the house example, open a fresh blank canvas and make sure it is fully visible. Select a black Pencil or solid Brush. Run each command separately.
 
-## Capabilities
-The skill provides workflows for all visible brushes, palette/custom colors, width, shapes, text, fill, selection, crop, resize, rotation, layers and transparency, with version-aware discovery. Optional AI tools are opt-in. The helper executes validated canvas strokes, clicks and drags only; an agent must select toolbar controls and visually inspect the results. The agent may also execute everything via its native computer-use tools.
+1. Run `python scripts/paint.py calibrate`. During the two countdowns point at the centers of the first and last canvas pixels, top left then bottom right. Exclude borders and handles.
+2. Run `python scripts/paint.py draw examples/house.json` and switch back to Paint during the countdown. Verify the outline, then follow [the fill guide](examples/house-color.md).
+3. Recalibrate after any change to the view or window. Move the pointer to a screen corner to abort. If interrupted, inspect the canvas before resuming.
 
-## Status
-The manual method was used in Windows Paint for a layered landscape, including color picking, brushwork, zoomed Pencil marks and PNG export. The optional helper workflow and exact source fidelity were not validated in that study. Some features depend on Paint version, device, region, account and entitlement. No fixed toolbar coordinates; a screenshot-capable agent is required for autonomous tool selection.
+The runner checks the Paint window, focus, bounds and cursor during drawing. The agent must verify the document, active layer, visible canvas, selected controls and actual marks. No fixed toolbar positions or Luna-specific API are required.
 
-## Draw from any supported reference image
-Read [reference image workflow](references/reference-image.md). The optional `scripts/reference.py` extracts a custom palette and native stroke batches from a local Pillow-supported image (PNG, JPEG, WebP and more). The AI can reproduce the picture by selecting each color and executing strokes in Paint; no image import or paste is used as final artwork; a temporary reference layer is allowed. Artistic mode uses native brushes, shapes, shading and visual matching. Raster approximation has configurable resolution and palette limits. Live fidelity is not yet verified.
+## Get the next Paint actions
 
+If the requested reference fits within **512 × 512** and white compositing is appropriate, try this local example. Use a new output directory. Replace `input.png` with the authorized source.
 
-## Adaptive image redraw and repair
 ```powershell
-python scripts/pipeline.py input.jpg job --quality balanced
-python scripts/pipeline.py input.jpg detail-job --mode faithful --quality detail
-python scripts/paint.py screenshot canvas.png
-python scripts/repair.py job/reference-plan/target-preview.png canvas.png repair-job
-python -m unittest discover -s tests -v
+python scripts/pipeline.py input.png job --quality detail --colors 0 --compact
+python scripts/luna.py job/reference-plan/manifest.json --batch 1 --count 4
 ```
-The pipeline reports a heuristic difficulty score, dominant RGB palette, recommended mode, native action count, canvas dimensions and complete native stroke batches. Draft, balanced and detail presets limit maximum side to 96, 256 and 512 pixels respectively. For faithful redraw, choose exact canvas dimensions and 100% zoom, select each batch color in Paint, and execute with the calibrated helper or desktop agent. Repair generates only mismatched-pixel strokes from an exact-size screenshot; artistic mode instead uses visual critique. This is not a one-click autonomous Windows controller; tool selection needs a desktop agent, and the native UI must be tested.
 
-## Default: adaptive pixel raster
-Two layers only (reference + drawing), eye-toggle sampling, top-to-bottom row completion, 1 px Pencil and short same-color runs (default 8 pixels). Use `python scripts/pipeline.py input.png job --mode faithful --quality detail --colors 0 --max-run 8` for RGB of the resized target, or `--max-run 1` for individual clicks. Exact RGB may produce many batches and be slow. Faithful raster remains the default for unspecified reference redraws. Requests for broad brushwork plus precise details use the native method above. Native UI selection and live testing are still required.
+The second command shows up to four batches with the tool, RGB, hex and **canvas pixel coordinates**. It sends no mouse input. Luna can follow them with native desktop controls. To run a single inspected batch on a calibrated 1:1 canvas use [the execution instructions](references/reference-image.md#read-and-run-a-batch). Only an explicit `--draw` sends input from `luna.py`.
+
+- `--compact` keeps actions inside one manifest and avoids writing a file for every color batch. Omit it for individual JSON files.
+- `--min-block 4` optionally uses filled rectangles for solid areas at least 4 × 4 target pixels. Run the [rectangle checks](references/reference-image.md#optional-solid-rectangles) first. Keep it off for strict row order.
+- `--colors 0` keeps RGB **after** resizing and white compositing. Large sources are scaled down. Never silently substitute a smaller job for a full-size request.
+
+## What has been checked
+
+The [96 × 96 test](tests/test_luna.py) uses flat colors and a one-pixel diagonal. Both plans reconstruct all 9,216 target pixels exactly once in a simulation.
+
+| Plan for the same target | Drawing actions | Batches |
+|---|---:|---:|
+| Pencil, run cap 8 | 1,242 | 196 |
+| Pencil plus `--min-block 4` | 84 | 73 |
+
+This counts planned clicks, strokes and shape drags. It excludes tool selection, color changes, shape commits and review. Photos with few identical colors may see little benefit. The earlier [mountain lake study](references/fast-painting.md) used Paint manually. The new runner and rectangle edges still need live Windows testing. Luna's actual speed depends on desktop latency and the artwork.
+
+Run the offline checks with `python -m unittest discover -s tests -v`.

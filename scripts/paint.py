@@ -2,7 +2,6 @@
 import argparse
 import ctypes
 import json
-import math
 import os
 from pathlib import Path
 import sys
@@ -29,7 +28,9 @@ def validate(data):
         if count > 20000:
             raise ValueError("Too many points")
         for p in pts:
-            if not isinstance(p, list) or len(p) != 2 or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 1 for v in p):
+            if not isinstance(p, list) or len(p) != 2 or any(
+                type(v) not in (int, float) or not 0 <= v <= 1 for v in p
+            ):
                 raise ValueError("Expected finite normalized x,y coordinates")
     return actions
 
@@ -95,31 +96,46 @@ def calibrate(pg, window):
     CAL.write_text(json.dumps(c), encoding="utf-8")
     print("Calibrated:", a,b)
 
-def run(pg, window, c, actions):
+def run(pg, window, c, actions, *, canvas_size=None):
     x,y,X,Y = bounds(pg,c)
-    def guard():
+    if canvas_size is not None and (X-x+1, Y-y+1) != canvas_size:
+        raise ValueError("Calibration must match the full manifest canvas at 1:1. Check zoom and recalibrate.")
+    def guard(expected=None):
         if window() != c["window"]:
             raise RuntimeError("Paint focus or bounds changed")
         pg.failSafeCheck()
+        if expected is not None and tuple(pg.position()) != expected:
+            raise RuntimeError("Pointer moved unexpectedly. Inspect the last mark before resuming.")
     def pos(p):
         return round(x+p[0]*(X-x)), round(y+p[1]*(Y-y))
     guard()
     for a in actions:
         guard()
         pts = a["points"]
-        pg.moveTo(*pos(pts[0]))
-        guard()
+        cursor = pos(pts[0])
+        pg.moveTo(*cursor)
+        guard(cursor)
         if len(pts) == 1:
             pg.click()
+            guard()
             continue
         try:
             pg.mouseDown()
             for p in pts[1:]:
-                guard()
-                pg.moveTo(*pos(p), duration=0.03)
+                guard(cursor)
+                cursor = pos(p)
+                pg.moveTo(*cursor, duration=0.03)
         finally:
             ctypes.windll.user32.mouse_event(0x0004,0,0,0,0)
-    print("Batch executed; visually inspect before continuing.")
+        guard(cursor)
+    print("Batch executed. Visually inspect before continuing.")
+
+def draw(actions, *, canvas_size=None):
+    """Run one validated batch after the operator verifies the Paint controls."""
+    pg, window = desktop()
+    c = json.loads(CAL.read_text(encoding="utf-8"))
+    countdown("Switch to calibrated Paint and verify canvas, layer, tool and color")
+    run(pg, window, c, actions, canvas_size=canvas_size)
 
 def main():
     p = argparse.ArgumentParser()
@@ -134,6 +150,8 @@ def main():
         if args.cmd == "validate":
             print("Valid:", len(actions), "actions")
             return
+        draw(actions)
+        return
     pg, window = desktop()
     if args.cmd == "calibrate":
         calibrate(pg,window)
@@ -142,13 +160,10 @@ def main():
     countdown("Switch to calibrated Paint; verify canvas and tool")
     if window() != c["window"]:
         raise RuntimeError("Paint window changed; recalibrate")
-    if args.cmd == "draw":
-        run(pg,window,c,actions)
-    else:
-        x,y,X,Y = bounds(pg,c)
-        if Path(args.output).exists():
-            raise FileExistsError("Screenshot path already exists")
-        pg.screenshot(region=(x,y,X-x+1,Y-y+1)).save(args.output)
+    x,y,X,Y = bounds(pg,c)
+    if Path(args.output).exists():
+        raise FileExistsError("Screenshot path already exists")
+    pg.screenshot(region=(x,y,X-x+1,Y-y+1)).save(args.output)
 
 if __name__ == "__main__":
     try:
